@@ -173,7 +173,7 @@ spec:
         
         # Remote LLM configuration
         - name: VLLM_URL
-          value: http://qwen3-4b-predictor.ogx-sandbox.svc.cluster.local:8080/v1
+          value: http://granite4-8b-predictor.ogx-sandbox.svc.cluster.local:8080/v1
         - name: VLLM_MAX_TOKENS
           value: "1024"
         

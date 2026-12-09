@@ -11,7 +11,7 @@ This demo is based on **TechMart**, a fictional electronics retailer, and demons
 - **Look up order details** by invoking MCP tools that query a PostgreSQL database.
 - **Combine policy and order information** to answer questions that require both sources.
 
-The demo uses the [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) model served with vLLM, a FAISS vector store for document retrieval, and a FastMCP server for database access.
+The demo uses the [ibm-granite/granite-4.2-8b](https://huggingface.co/ibm-granite/granite-4.2-8b) model served with vLLM, a FAISS vector store for document retrieval, and a FastMCP server for database access.
    
 ## How It Works
 
@@ -25,7 +25,7 @@ OGX Distribution
     │   └─→ Policy Documents (return-policy.txt)
     ├─→ MCP (FastMCP Server)
     │   └─→ PostgreSQL Database (10 sample orders)
-    └─→ LLM (vLLM - Qwen3 4B Instruct 2507)
+    └─→ LLM (vLLM - Granite 4.2 8B)
     ↓
 AI Response (combines policy info + order data)
 ```
@@ -42,7 +42,7 @@ Approximate resource requests for the demo components:
 
 | Component | CPU | Memory | Storage |
 |-----------|----:|-------:|---------|
-| Model (`qwen3-4b`) | 32 | 40Gi | — |
+| Model (`granite4-8b`) | 32 | 48Gi | — |
 | App PostgreSQL | 200m | 256Mi | 1Gi PVC |
 | MCP server | 200m | 256Mi | — |
 | UI | 200m | 256Mi | — |
@@ -83,20 +83,20 @@ oc new-project ogx-sandbox || oc project ogx-sandbox
 
 ### Step 2: Deploy the model
 
-Deploy the Qwen3-4B model using vLLM. The model exposes an OpenAI-compatible API that is used by both the Quick start and Manual deployment paths.
+Deploy the Granite 4.2 8B model using vLLM. The model exposes an OpenAI-compatible API that is used by both the Quick start and Manual deployment paths.
 
 ```bash
 # Register the vLLM CPU serving runtime
 oc process -n redhat-ods-applications vllm-cpu-runtime-template | oc apply -f -
 
-# Deploy the Qwen3-4B model
-oc create -f model-serving/generative-models/vllm/qwen3-4b-instruct-2507.yaml
+# Deploy the granite-4.2-8b model
+oc create -f model-serving/generative-models/vllm/granite-4.2-8b.yaml
 ```
 
 The model may take several minutes to become ready. Wait until the inference service reports `READY=True`:
 
 ```bash
-oc get inferenceservice qwen3-4b -w
+oc get inferenceservice granite4-8b -w
 ```
 
 ### Step 3: Build and push the container images
@@ -344,7 +344,7 @@ Orders are processed within 24 hours on business days, and tracking is sent via 
 
 | Symptom | Likely cause | What to check |
 |---------|--------------|---------------|
-| Model pod remains in `Pending` | Insufficient CPU or memory resources | Run `oc describe inferenceservice qwen3-4b` and verify node capacity. |
+| Model pod remains in `Pending` | Insufficient CPU or memory resources | Run `oc describe inferenceservice granite4-8b` and verify node capacity. |
 | `ImagePullBackOff` for the UI, MCP server, or DB-init pods | Images were not pushed, or the namespace cannot pull from a private registry | Verify [Step 3](#step-3-build-and-push-the-container-images) completed successfully. If using a private registry, configure an image pull secret for the `ogx-sandbox` namespace. |
 | MCP server crashes or cannot retrieve orders | The database is unavailable or was not initialized | Verify the PostgreSQL pod is running and the database initialization job completed successfully (`oc get job techmart-db-init`). |
 | Policy questions return no or incorrect information | The policy document has not been uploaded | Upload `return-policy.txt` through the UI (see [Step 5](#step-5-open-the-ui-and-upload-the-policy-document)). |
@@ -377,7 +377,7 @@ that supplies the environment. The most commonly customized settings are:
 
 | Setting | Value | Purpose |
 |---------|-------|---------|
-| `VLLM_URL` | `http://qwen3-4b-predictor.ogx-sandbox.svc.cluster.local:8080/v1` | In-cluster endpoint for the Qwen3-4B model. Update if the model name or namespace changes. |
+| `VLLM_URL` | `http://granite4-8b-predictor.ogx-sandbox.svc.cluster.local:8080/v1` | In-cluster endpoint for the Granite 4.2 8B model. Update if the model name or namespace changes. |
 | `VLLM_MAX_TOKENS` | `1024` | Maximum number of tokens generated in a response. |
 | `ENABLE_FAISS` | `faiss` | Enables the inline FAISS vector store used for RAG. |
 | `ENABLE_SENTENCE_TRANSFORMERS` | `true` | Uses inline sentence-transformer embeddings. |

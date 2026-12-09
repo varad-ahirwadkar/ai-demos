@@ -19,7 +19,7 @@ Complete the setup steps in the [OpenShift AI README](../README.md#getting-start
 
 ### TechMart Customer Service Assistant
 
-A customer service assistant for a fictional electronics retailer, combining RAG over policy documents with MCP tool calls against a PostgreSQL order database. Uses Qwen3-4B-Instruct served with vLLM and a Flask-based chat UI.
+A customer service assistant for a fictional electronics retailer, combining RAG over policy documents with MCP tool calls against a PostgreSQL order database. Uses Granite 4.2 8B served with vLLM and a Flask-based chat UI.
  
 [→ Explore TechMart Customer Service](techmart-customer-service/)
 
